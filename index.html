@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS // PORTAL CONTROL v0.1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=VT323&amp;family=Space+Grotesk:wght@400;500;600&amp;display=swap');
+        
+        :root {
+            --neon-cyan: #00f0ff;
+            --neon-magenta: #ff00aa;
+            --neon-purple: #c026ff;
+            --terminal-green: #00ff9d;
+            --bg-dark: #0a0a0f;
+            --panel-bg: #111114;
+        }
+        
+        body {
+            font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+        }
+        
+        .font-terminal {
+            font-family: 'VT323', 'Courier New', monospace;
+            letter-spacing: 0.5px;
+        }
+        
+        .neon-cyan {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 5px var(--neon-cyan), 0 0 10px var(--neon-cyan);
+        }
+        
+        .neon-magenta {
+            color: var(--neon-magenta);
+            text-shadow: 0 0 5px var(--neon-magenta), 0 0 10px var(--neon-magenta);
+        }
+        
+        .neon-purple {
+            color: var(--neon-purple);
+            text-shadow: 0 0 5px var(--neon-purple), 0 0 10px var(--neon-purple);
+        }
+        
+        .terminal-green {
+            color: var(--terminal-green);
+            text-shadow: 0 0 3px var(--terminal-green);
+        }
+        
+        .cyber-panel {
+            background-color: var(--panel-bg);
+            border: 1px solid #222228;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.05);
+        }
+        
+        .neon-border {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 8px rgba(0, 240, 255, 0.3), inset 0 0 8px rgba(0, 240, 255, 0.1);
+        }
+        
+        .neon-border-magenta {
+            border-color: var(--neon-magenta);
+            box-shadow: 0 0 8px rgba(255, 0, 170, 0.3), inset 0 0 8px rgba(255, 0, 170, 0.1);
+        }
+        
+        .glitch {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .glitch::before {
+            left: 2px;
+            text-shadow: -1px 0 var(--neon-magenta);
+            clip: rect(0, 900px, 0, 0);
+            animation: glitch-anim 2s infinite linear alternate-reverse;
+        }
+        
+        .glitch::after {
+            left: -2px;
+            text-shadow: 1px 0 var(--neon-cyan);
+            clip: rect(0, 900px, 0, 0);
+            animation: glitch-anim2 1.5s infinite linear alternate-reverse;
+        }
+        
+        @keyframes glitch-anim {
+            0% { clip: rect(0, 9999px, 0, 0); }
+            10% { clip: rect(10px, 9999px, 40px, 0); }
+            20% { clip: rect(80px, 9999px, 120px, 0); }
+            30% { clip: rect(30px, 9999px, 70px, 0); }
+            100% { clip: rect(0, 9999px, 0, 0); }
+        }
+        
+        @keyframes glitch-anim2 {
+            0% { clip: rect(0, 9999px, 0, 0); }
+            15% { clip: rect(50px, 9999px, 90px, 0); }
+            25% { clip: rect(10px, 9999px, 30px, 0); }
+            40% { clip: rect(90px, 9999px, 140px, 0); }
+            100% { clip: rect(0, 9999px, 0, 0); }
+        }
+        
+        .scanlines {
+            position: relative;
+        }
+        
+        .scanlines::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                transparent 0px,
+                transparent 3px,
+                rgba(0, 240, 255, 0.04) 3px,
+                rgba(0, 240, 255, 0.04) 4px
+            );
+            pointer-events: none;
+            z-index: 1;
+            border-radius: inherit;
+        }
+        
+        .portal-visual {
+            border-radius: 9999px;
+            overflow: hidden;
+            background: #050507;
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.2),
+                        inset 0 0 60px rgba(0, 0, 0, 0.8);
+        }
+        
+        .metric-bar {
+            height: 6px;
+            background: linear-gradient(to right, var(--neon-cyan), var(--neon-purple));
+            transition: width 0.4s cubic-bezier(0.23, 1.0, 0.32, 1);
+            box-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+        }
+        
+        .log-line {
+            font-family: 'VT323', monospace;
+            font-size: 15px;
+            line-height: 1.3;
+            padding: 2px 0;
+            border-bottom: 1px solid #1a1a20;
+        }
+        
+        .log-info { color: #a1a1aa; }
+        .log-success { color: var(--terminal-green); }
+        .log-warn { color: #fbbf24; }
+        .log-error { color: #f87171; }
+        .log-anomaly { color: var(--neon-magenta); }
+        
+        .portal-card {
+            transition: all 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        .portal-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+            border-color: var(--neon-cyan) !important;
+        }
+        
+        .portal-card.active {
+            border-color: var(--neon-cyan) !important;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+            background-color: #1a1a22;
+        }
+        
+        .status-badge {
+            font-size: 10px;
+            padding: 1px 8px;
+            letter-spacing: 1px;
+        }
+        
+        .section-header {
+            font-size: 13px;
+            letter-spacing: 2px;
+            font-weight: 600;
+            color: #71717a;
+        }
+        
+        .cyber-button {
+            transition: all 0.1s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cyber-button:hover {
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+        }
+        
+        .cyber-button:active {
+            transform: scale(0.985);
+        }
+        
+        .big-activate {
+            font-size: 15px;
+            letter-spacing: 3px;
+            font-weight: 700;
+            background: linear-gradient(145deg, #1a1a22, #111114);
+            border: 2px solid var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+        }
+        
+        .big-activate:hover {
+            background: linear-gradient(145deg, #222228, #1a1a22);
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.6);
+        }
+        
+        .big-activate:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        
+        .terminal {
+            scrollbar-width: thin;
+            scrollbar-color: #333338 #111114;
+        }
+    </style>
+</head>
+<body class="bg-[#0a0a0f] text-zinc-200 min-h-screen overflow-x-hidden">
+    <!-- Header -->
+    <header class="border-b border-zinc-800 bg-[#0a0a0f]/95 backdrop-blur-lg sticky top-0 z-50">
+        <div class="max-w-screen-2xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-x-4">
+                <div class="flex items-center gap-x-3">
+                    <div class="w-9 h-9 rounded-full border-2 border-[#00f0ff] flex items-center justify-center">
+                        <i class="fa-solid fa-infinity text-[#00f0ff] text-2xl"></i>
+                    </div>
+                    <div>
+                        <div class="glitch text-3xl font-bold tracking-[-1.5px] text-white" data-text="NEXUS">NEXUS</div>
+                        <div class="text-[10px] text-[#00f0ff] -mt-1 tracking-[3px] font-mono">PORTAL CONTROL</div>
+                    </div>
+                </div>
+                <div class="px-3 py-1 rounded bg-zinc-900 border border-zinc-700 text-xs font-mono flex items-center gap-x-2">
+                    <div class="w-2 h-2 bg-[#00ff9d] rounded-full animate-pulse"></div>
+                    <span class="text-[#00ff9d]">ONLINE</span>
+                    <span class="text-zinc-500">// v0.1</span>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-x-6 text-sm">
+                <div class="flex items-center gap-x-2 text-xs">
+                    <span class="text-zinc-500">NODE:</span> 
+                    <span class="font-mono text-[#00f0ff]">HANNOVER-ESSLINGER</span>
+                </div>
+                <div class="flex items-center gap-x-2 text-xs">
+                    <span class="text-zinc-500">OPERATIVE:</span> 
+                    <span class="font-mono text-white">SVEN NORMEN // SQUIRE NEXUS-7</span>
+                </div>
+                <div class="flex items-center gap-x-1.5 px-3 py-1 bg-zinc-900 rounded border border-zinc-700 text-xs">
+                    <i class="fa-solid fa-wifi text-[#00f0ff]"></i>
+                    <span class="font-mono">UPLINK 99.4%</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-screen-2xl mx-auto px-6 py-6">
+        
+        <!-- Main Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            
+            <!-- PORTAL GRID -->
+            <div class="lg:col-span-3 cyber-panel rounded-2xl p-5 scanlines">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <div class="section-header">PORTAL GRID</div>
+                        <div class="text-xs text-zinc-500">8 NODES DETECTED</div>
+                    </div>
+                    <button onclick="refreshPortals()" 
+                            class="text-xs px-3 py-1 rounded border border-zinc-700 hover:border-[#00f0ff] hover:text-[#00f0ff] transition-colors flex items-center gap-x-1.5">
+                        <i class="fa-solid fa-sync text-xs"></i>
+                        <span>REFRESH</span>
+                    </button>
+                </div>
+                
+                <div id="portal-grid" class="space-y-2 max-h-[520px] overflow-y-auto pr-1 custom-scroll">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+            
+            <!-- ACTIVATION CONSOLE -->
+            <div class="lg:col-span-6 cyber-panel rounded-2xl p-5 flex flex-col scanlines">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <div class="section-header">ACTIVATION CONSOLE</div>
+                        <div id="selected-portal-name" class="text-xl font-semibold tracking-tight text-white">NO PORTAL SELECTED</div>
+                    </div>
+                    <div id="selected-status" class="px-3 py-1 text-xs font-mono rounded border border-zinc-700 text-zinc-400">STANDBY</div>
+                </div>
+                
+                <!-- Portal Visualizer -->
+                <div class="mb-5 flex justify-center">
+                    <div class="relative w-[260px] h-[260px]">
+                        <canvas id="portal-canvas" width="260" height="260" class="portal-visual border border-[#00f0ff]/40"></canvas>
+                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <div id="portal-status" 
+                                 class="font-mono text-[10px] tracking-[4px] text-[#00f0ff]/60 font-bold">STANDBY</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Controls -->
+                <div class="space-y-5 flex-1">
+                    <!-- Power Level -->
+                    <div>
+                        <div class="flex justify-between items-baseline mb-1.5">
+                            <div class="text-xs text-zinc-400 tracking-widest">POWER LEVEL</div>
+                            <div id="power-value" class="font-mono text-lg text-[#00f0ff] font-semibold">87%</div>
+                        </div>
+                        <input type="range" id="power-slider" 
+                               class="w-full accent-[#00f0ff]" 
+                               min="30" max="160" step="1" value="87"
+                               oninput="updatePowerValue(this.value)">
+                        <div class="flex justify-between text-[10px] text-zinc-500 mt-0.5 font-mono">
+                            <div>30%</div>
+                            <div class="text-amber-400">OVERDRIVE</div>
+                            <div>160%</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quantum Sequence -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <div class="text-xs text-zinc-400 tracking-widest">QUANTUM SEQUENCE CODE</div>
+                            <button onclick="generateSequence()" 
+                                    class="text-[10px] px-2.5 py-0.5 rounded border border-zinc-700 hover:bg-zinc-800 text-zinc-400 hover:text-white transition flex items-center gap-x-1">
+                                <i class="fa-solid fa-dice text-xs"></i>
+                                <span>GENERATE</span>
+                            </button>
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="text" id="sequence-input" 
+                                   class="flex-1 bg-zinc-900 border border-zinc-700 focus:border-[#00f0ff] rounded px-3 py-2 font-mono text-sm tracking-[2px] outline-none"
+                                   value="QX-47B-9K2" placeholder="QX-XXXX-XXX">
+                            <button onclick="validateSequence()" 
+                                    class="px-4 text-xs border border-zinc-700 hover:border-[#00f0ff] rounded transition">VALIDATE</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Options -->
+                    <div class="flex items-center justify-between bg-zinc-900/60 rounded-lg px-4 py-3 border border-zinc-800">
+                        <div class="flex items-center gap-x-3">
+                            <label class="flex items-center gap-x-2 cursor-pointer">
+                                <input type="checkbox" id="dampener-toggle" checked class="accent-[#00f0ff] w-4 h-4">
+                                <span class="text-sm">Anomaly Dampener</span>
+                            </label>
+                        </div>
+                        <div class="text-xs text-zinc-500 font-mono">+12% STABILITY</div>
+                    </div>
+                    
+                    <!-- Destination Override -->
+                    <div>
+                        <div class="text-xs text-zinc-400 tracking-widest mb-1.5">DESTINATION OVERRIDE</div>
+                        <input type="text" id="dest-override" 
+                               class="w-full bg-zinc-900 border border-zinc-700 focus:border-[#00f0ff] rounded px-3 py-2 font-mono text-sm"
+                               placeholder="LAYER-7 // COORD: 47.374, 9.738 // NOVA-00">
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="pt-4 mt-auto border-t border-zinc-800 flex gap-3">
+                    <button onclick="activatePortal()" id="activate-btn"
+                            class="flex-1 cyber-button big-activate text-white py-3.5 rounded-xl flex items-center justify-center gap-x-3">
+                        <i class="fa-solid fa-rocket"></i>
+                        <span class="font-bold tracking-[2px]">ACTIVATE PORTAL</span>
+                    </button>
+                    
+                    <button onclick="emergencyAbort()" 
+                            class="px-6 border border-red-500/70 hover:bg-red-950/30 text-red-400 hover:text-red-300 rounded-xl flex items-center justify-center transition">
+                        <i class="fa-solid fa-ban text-lg"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- DIAGNOSTICS -->
+            <div class="lg:col-span-3 cyber-panel rounded-2xl p-5 scanlines flex flex-col">
+                <div class="mb-4">
+                    <div class="section-header">NEXUS TELEMETRY</div>
+                    <div class="text-xs text-zinc-500">LIVE FEED • NODE HANNOVER</div>
+                </div>
+                
+                <div class="space-y-5 flex-1">
+                    <!-- Metrics -->
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-zinc-400">ENERGY FLUX</span>
+                            <span id="metric-flux" class="font-mono text-[#00f0ff]">124.7 THz</span>
+                        </div>
+                        <div class="h-1.5 bg-zinc-800 rounded overflow-hidden">
+                            <div id="bar-flux" class="metric-bar w-[78%]"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-zinc-400">PORTAL STABILITY</span>
+                            <span id="metric-stability" class="font-mono text-[#00ff9d]">91%</span>
+                        </div>
+                        <div class="h-1.5 bg-zinc-800 rounded overflow-hidden">
+                            <div id="bar-stability" class="metric-bar w-[91%]"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-zinc-400">QUANTUM COHERENCE</span>
+                            <span id="metric-coherence" class="font-mono text-[#c026ff]">83%</span>
+                        </div>
+                        <div class="h-1.5 bg-zinc-800 rounded overflow-hidden">
+                            <div id="bar-coherence" class="metric-bar w-[83%]"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-zinc-400">ANOMALY RISK</span>
+                            <span id="metric-risk" class="font-mono text-amber-400">12%</span>
+                        </div>
+                        <div class="h-1.5 bg-zinc-800 rounded overflow-hidden">
+                            <div id="bar-risk" class="h-1.5 bg-gradient-to-r from-amber-400 to-red-500 w-[12%]"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="pt-4 mt-auto border-t border-zinc-800">
+                    <button onclick="deployReconSwarm()" 
+                            class="w-full py-2.5 text-xs tracking-widest border border-[#c026ff]/60 hover:bg-[#c026ff]/10 text-[#c026ff] rounded-lg flex items-center justify-center gap-x-2 transition">
+                        <i class="fa-solid fa-satellite"></i>
+                        <span>DEPLOY RECON SWARM</span>
+                    </button>
+                    <div class="text-center text-[10px] text-zinc-500 mt-2">5 AGENTS • SIMULATED INTEL</div>
+                </div>
+            </div>
+            
+            <!-- TERMINAL LOG -->
+            <div class="lg:col-span-12 mt-2 cyber-panel rounded-2xl p-4 scanlines">
+                <div class="flex items-center justify-between mb-3 px-1">
+                    <div class="flex items-center gap-x-3">
+                        <div class="section-header">HACKER TERMINAL // EVENT LOG</div>
+                        <div class="text-xs px-2 py-px bg-zinc-900 rounded text-zinc-400 font-mono">LIVE</div>
+                    </div>
+                    <div class="flex gap-x-2">
+                        <button onclick="clearLog()" class="text-xs px-3 py-1 rounded border border-zinc-700 hover:text-white hover:border-zinc-400 transition">CLEAR</button>
+                        <button onclick="exportLog()" class="text-xs px-3 py-1 rounded border border-zinc-700 hover:text-white hover:border-zinc-400 transition flex items-center gap-x-1.5">
+                            <i class="fa-solid fa-download text-xs"></i>
+                            <span>EXPORT</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="terminal-log" 
+                     class="terminal bg-black/60 border border-zinc-800 rounded-xl p-4 h-[168px] overflow-y-auto text-sm font-terminal custom-scroll">
+                    <!-- Log lines appended here by JS -->
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <footer class="max-w-screen-2xl mx-auto px-6 py-4 text-center text-xs text-zinc-500 border-t border-zinc-900 mt-4">
+        NEXUS PORTAL ACTIVATION SYSTEM • HANNOVER NODE • ESSlinger GRID • 2026 • FOR AUTHORIZED OPERATIVES ONLY
+    </footer>
+
+    <script>
+        // Tailwind config
+        function initTailwind() {
+            document.documentElement.style.setProperty('--neon-cyan', '#00f0ff');
+            document.documentElement.style.setProperty('--neon-magenta', '#ff00aa');
+            // Additional runtime tweaks if needed
+        }
+        
+        // Portal Data
+        let portals = [
+            {
+                id: 1,
+                name: "ECHO-01",
+                status: "STABLE",
+                stability: 95,
+                flux: 118,
+                risk: 8,
+                coords: "47.374° N, 9.738° E // LAYER-4",
+                desc: "Neon-soaked data echo of a 2077 Berlin analogue. Corporate arcologies flicker in the rain.",
+                color: "cyan"
+            },
+            {
+                id: 2,
+                name: "VOID-07",
+                status: "UNSTABLE",
+                stability: 41,
+                flux: 203,
+                risk: 67,
+                coords: "NULL // LAYER-7",
+                desc: "A null-space where corrupted code dissolves into screaming static. High anomaly density.",
+                color: "magenta"
+            },
+            {
+                id: 3,
+                name: "LUMINA-03",
+                status: "MAINTENANCE",
+                stability: 72,
+                flux: 89,
+                risk: 22,
+                coords: "PURE-DATA // LAYER-2",
+                desc: "Blinding stream of raw information. White light that burns through firewalls and retinas alike.",
+                color: "purple"
+            },
+            {
+                id: 4,
+                name: "SHADOW-12",
+                status: "UNKNOWN",
+                stability: 58,
+                flux: 156,
+                risk: 41,
+                coords: "BLACKSITE // LAYER-9",
+                desc: "Corporate ghost layer. Rumors of black projects and erased operatives still echo here.",
+                color: "magenta"
+            },
+            {
+                id: 5,
+                name: "MYTHOS-09",
+                status: "STABLE",
+                stability: 88,
+                flux: 134,
+                risk: 15,
+                coords: "MYTHIC-EXEC // LAYER-5",
+                desc: "Where legends compile as executables. Wizard Nova resonances detected in the substrate.",
+                color: "cyan"
+            },
+            {
+                id: 6,
+                name: "FRACTURE-04",
+                status: "UNSTABLE",
+                stability: 33,
+                flux: 241,
+                risk: 81,
+                coords: "SHEAR-POINT // LAYER-8",
+                desc: "Reality shear. One of the few places where meatspace and cyberspace truly overlap.",
+                color: "magenta"
+            },
+            {
+                id: 7,
+                name: "NOVA-00",
+                status: "RESTRICTED",
+                stability: 99,
+                flux: 67,
+                risk: 4,
+                coords: "CORE-HUB // LAYER-0",
+                desc: "The beating heart of the Nexus. Heavily restricted. Only senior squires and above cleared.",
+                color: "cyan"
+            },
+            {
+                id: 8,
+                name: "HORIZON-17",
+                status: "UNKNOWN",
+                stability: 64,
+                flux: 172,
+                risk: 53,
+                coords: "DISTANT-SIGNAL // LAYER-11",
+                desc: "Faint post-human beacon. Possibly an exit ramp from this simulation entirely.",
+                color: "purple"
+            }
+        ];
+        
+        let currentPortal = null;
+        let audioCtx = null;
+        let particles = [];
+        let animationFrame = null;
+        let isActivating = false;
+        let metrics = {
+            flux: 124.7,
+            stability: 91,
+            coherence: 83,
+            risk: 12
+        };
+        
+        // Initialize Audio Context
+        function getAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            return audioCtx;
+        }
+        
+        function playTone(frequency, duration, type = 'sawtooth', volume = 0.3) {
+            try {
+                const ctx = getAudioContext();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                const filter = ctx.createBiquadFilter();
+                
+                osc.type = type;
+                osc.frequency.value = frequency;
+                
+                filter.type = 'lowpass';
+                filter.frequency.value = 1200;
+                
+                gain.gain.value = volume;
+                
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+                
+                osc.start();
+                
+                setTimeout(() => {
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+                    setTimeout(() => osc.stop(), 120);
+                }, duration);
+            } catch(e) {}
+        }
+        
+        function playActivationSound() {
+            // Rising power hum
+            playTone(80, 180, 'sawtooth', 0.25);
+            setTimeout(() => playTone(120, 220, 'sawtooth', 0.2), 180);
+            setTimeout(() => playTone(180, 280, 'sawtooth', 0.18), 380);
+            setTimeout(() => playTone(240, 150, 'triangle', 0.35), 620);
+        }
+        
+        function playSuccessSound() {
+            playTone(440, 120, 'triangle', 0.4);
+            setTimeout(() => playTone(660, 180, 'triangle', 0.35), 130);
+            setTimeout(() => playTone(880, 280, 'sine', 0.3), 280);
+        }
+        
+        function playErrorSound() {
+            playTone(180, 80, 'sawtooth', 0.4);
+            setTimeout(() => playTone(120, 160, 'sawtooth', 0.3), 90);
+            setTimeout(() => playTone(90, 220, 'sawtooth', 0.25), 200);
+        }
+        
+        function playGlitchSound() {
+            playTone(2200, 40, 'square', 0.15);
+            setTimeout(() => playTone(1800, 60, 'square', 0.12), 50);
+        }
+        
+        // Add log entry
+        function addLog(message, type = 'info') {
+            const logContainer = document.getElementById('terminal-log');
+            const line = document.createElement('div');
+            line.className = `log-line log-${type}`;
+            
+            const timestamp = new Date().toLocaleTimeString('en-GB', { hour12: false });
+            line.innerHTML = `<span class="text-zinc-500">[${timestamp}]</span> ${message}`;
+            
+            logContainer.appendChild(line);
+            
+            // Keep only last 28 entries
+            while (logContainer.children.length > 28) {
+                logContainer.removeChild(logContainer.firstChild);
+            }
+            
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+        
+        function clearLog() {
+            const logContainer = document.getElementById('terminal-log');
+            logContainer.innerHTML = '';
+            addLog('TERMINAL CLEARED BY OPERATIVE', 'info');
+        }
+        
+        function exportLog() {
+            const logContainer = document.getElementById('terminal-log');
+            let text = 'NEXUS PORTAL ACTIVATION LOG - ' + new Date().toISOString() + '\n';
+            text += 'OPERATIVE: SVEN NORMEN // NODE: HANNOVER-ESSLINGER\n';
+            text += '=====================================\n\n';
+            
+            Array.from(logContainer.children).forEach(line => {
+                text += line.textContent + '\n';
+            });
+            
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `nexus-log-${Date.now()}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            addLog('LOG EXPORTED TO LOCAL DISK', 'success');
+        }
+        
+        // Render portal grid
+        function renderPortalGrid() {
+            const container = document.getElementById('portal-grid');
+            container.innerHTML = '';
+            
+            portals.forEach(portal => {
+                const card = document.createElement('div');
+                card.className = `portal-card cyber-panel border border-zinc-700 rounded-xl p-3 cursor-pointer flex flex-col gap-y-1.5`;
+                
+                let statusColor = 'text-[#00ff9d] border-[#00ff9d]/40';
+                if (portal.status === 'UNSTABLE') statusColor = 'text-amber-400 border-amber-400/40';
+                if (portal.status === 'UNKNOWN' || portal.status === 'RESTRICTED') statusColor = 'text-[#c026ff] border-[#c026ff]/40';
+                if (portal.status === 'MAINTENANCE') statusColor = 'text-zinc-400 border-zinc-400/40';
+                
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div class="font-mono text-base font-semibold tracking-tight">${portal.name}</div>
+                        <div class="status-badge rounded border ${statusColor} text-center">${portal.status}</div>
+                    </div>
+                    <div class="text-xs text-zinc-400 line-clamp-2">${portal.desc}</div>
+                    <div class="flex justify-between items-center mt-auto pt-1">
+                        <div class="text-[10px] font-mono text-zinc-500">${portal.coords.split('//')[0].trim()}</div>
+                        <div class="text-xs font-mono text-[#00f0ff]">${portal.stability}% STABLE</div>
+                    </div>
+                `;
+                
+                card.onclick = () => selectPortal(portal.id);
+                container.appendChild(card);
+            });
+        }
+        
+        function refreshPortals() {
+            renderPortalGrid();
+            addLog('PORTAL GRID REFRESHED • NOVA-NET SYNC COMPLETE', 'info');
+            playGlitchSound();
+        }
+        
+        // Select a portal
+        function selectPortal(id) {
+            currentPortal = portals.find(p => p.id === id);
+            if (!currentPortal) return;
+            
+            // Update UI
+            document.getElementById('selected-portal-name').innerHTML = currentPortal.name;
+            const statusEl = document.getElementById('selected-status');
+            statusEl.innerHTML = currentPortal.status;
+            statusEl.className = `px-3 py-1 text-xs font-mono rounded border text-center `;
+            
+            if (currentPortal.status === 'STABLE') {
+                statusEl.classList.add('border-[#00ff9d]', 'text-[#00ff9d]');
+            } else if (currentPortal.status === 'UNSTABLE') {
+                statusEl.classList.add('border-amber-400', 'text-amber-400');
+            } else {
+                statusEl.classList.add('border-[#c026ff]', 'text-[#c026ff]');
+            }
+            
+            // Update destination suggestion
+            document.getElementById('dest-override').placeholder = currentPortal.coords;
+            
+            // Update visualizer label
+            document.getElementById('portal-status').innerHTML = currentPortal.status;
+            
+            // Highlight active card
+            document.querySelectorAll('#portal-grid > div').forEach(el => el.classList.remove('active'));
+            // Find and highlight - simplistic
+            const cards = document.querySelectorAll('#portal-grid > div');
+            cards.forEach((card, index) => {
+                if (portals[index].id === id) card.classList.add('active');
+            });
+            
+            addLog(`PORTAL SELECTED: ${currentPortal.name} • ${currentPortal.status}`, 'info');
+            
+            // Subtle sound
+            playTone(660, 60, 'sine', 0.15);
+            
+            // Update metrics toward this portal's values
+            updateMetricsTowardPortal();
+            
+            // Redraw canvas with new portal flavor
+            drawPortalFrame(true);
+        }
+        
+        function updatePowerValue(val) {
+            document.getElementById('power-value').innerHTML = val + '%';
+            if (parseInt(val) > 120) {
+                document.getElementById('power-value').classList.add('text-amber-400');
+            } else {
+                document.getElementById('power-value').classList.remove('text-amber-400');
+            }
+        }
+        
+        function generateSequence() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let seq = 'QX-';
+            for (let i = 0; i < 3; i++) seq += chars[Math.floor(Math.random() * chars.length)];
+            seq += '-';
+            for (let i = 0; i < 3; i++) seq += chars[Math.floor(Math.random() * chars.length)];
+            document.getElementById('sequence-input').value = seq;
+            addLog('NEW QUANTUM SEQUENCE GENERATED', 'info');
+            playGlitchSound();
+        }
+        
+        function validateSequence() {
+            const input = document.getElementById('sequence-input').value.trim();
+            if (!input) {
+                addLog('SEQUENCE VALIDATION FAILED • EMPTY INPUT', 'warn');
+                return;
+            }
+            
+            // Easter egg / special sequences
+            if (input.toUpperCase() === 'QX-NOVA-7K9' || input.toUpperCase() === 'QX-MYTHOS-00') {
+                addLog('SPECIAL SEQUENCE ACCEPTED • MYTHIC RESONANCE DETECTED', 'success');
+                playSuccessSound();
+                if (currentPortal) {
+                    currentPortal.stability = Math.min(100, currentPortal.stability + 15);
+                    updateMetricsTowardPortal();
+                }
+                return;
+            }
+            
+            const isValid = input.length > 7 && input.includes('-');
+            if (isValid) {
+                addLog(`SEQUENCE ${input} VALIDATED • COHERENCE +4%`, 'success');
+                playTone(880, 90, 'triangle', 0.25);
+            } else {
+                addLog('SEQUENCE FORMAT INVALID • RE-ENTER', 'error');
+                playErrorSound();
+            }
+        }
+        
+        function updateMetricsTowardPortal() {
+            if (!currentPortal) return;
+            
+            // Blend current metrics toward portal values
+            metrics.flux = Math.round((metrics.flux * 0.6 + currentPortal.flux * 0.4) * 10) / 10;
+            metrics.stability = Math.round((metrics.stability * 0.55 + currentPortal.stability * 0.45));
+            metrics.risk = Math.round((metrics.risk * 0.5 + currentPortal.risk * 0.5));
+            metrics.coherence = Math.max(60, Math.min(98, Math.round(92 - (metrics.risk * 0.35))));
+            
+            updateMetricsDisplay();
+        }
+        
+        function updateMetricsDisplay() {
+            // Flux
+            document.getElementById('metric-flux').innerHTML = metrics.flux.toFixed(1) + ' THz';
+            document.getElementById('bar-flux').style.width = Math.min(100, Math.max(20, (metrics.flux / 2.8))) + '%';
+            
+            // Stability
+            document.getElementById('metric-stability').innerHTML = metrics.stability + '%';
+            document.getElementById('bar-stability').style.width = metrics.stability + '%';
+            if (metrics.stability < 50) {
+                document.getElementById('bar-stability').style.background = 'linear-gradient(to right, #f87171, #fbbf24)';
+            } else {
+                document.getElementById('bar-stability').style.background = 'linear-gradient(to right, var(--neon-cyan), var(--neon-purple))';
+            }
+            
+            // Coherence
+            document.getElementById('metric-coherence').innerHTML = metrics.coherence + '%';
+            document.getElementById('bar-coherence').style.width = metrics.coherence + '%';
+            
+            // Risk
+            document.getElementById('metric-risk').innerHTML = metrics.risk + '%';
+            document.getElementById('bar-risk').style.width = metrics.risk + '%';
+            
+            // Color risk
+            const riskEl = document.getElementById('metric-risk');
+            if (metrics.risk > 55) {
+                riskEl.className = 'font-mono text-red-400';
+            } else if (metrics.risk > 30) {
+                riskEl.className = 'font-mono text-amber-400';
+            } else {
+                riskEl.className = 'font-mono text-[#00ff9d]';
+            }
+        }
+        
+        // Canvas Portal Visualizer
+        let canvas, ctx;
+        let rotation = 0;
+        let portalIntensity = 0.4;
+        
+        function initCanvas() {
+            canvas = document.getElementById('portal-canvas');
+            ctx = canvas.getContext('2d', { alpha: true });
+            particles = [];
+            
+            // Initial draw
+            drawPortalFrame(true);
+            
+            // Subtle idle animation
+            setInterval(() => {
+                if (!isActivating && currentPortal) {
+                    portalIntensity = 0.35 + Math.sin(Date.now() / 900) * 0.12;
+                    drawPortalFrame(false);
+                }
+            }, 80);
+        }
+        
+        function createParticles(count, isActivation = false) {
+            particles = [];
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const dist = isActivation ? 110 + Math.random() * 35 : 70 + Math.random() * 55;
+                particles.push({
+                    x: 130 + Math.cos(angle) * dist,
+                    y: 130 + Math.sin(angle) * dist,
+                    vx: (130 - (130 + Math.cos(angle) * dist)) * (isActivation ? 0.028 : 0.012),
+                    vy: (130 - (130 + Math.sin(angle) * dist)) * (isActivation ? 0.028 : 0.012),
+                    life: isActivation ? 38 + Math.random() * 22 : 55 + Math.random() * 40,
+                    size: isActivation ? 2.2 + Math.random() * 1.8 : 1.3 + Math.random() * 1.1,
+                    hue: isActivation ? (Math.random() > 0.6 ? 320 : 190) : 190
+                });
+            }
+        }
+        
+        function drawPortalFrame(isNewSelection = false) {
+            if (!ctx || !canvas) return;
+            
+            ctx.clearRect(0, 0, 260, 260);
+            const cx = 130, cy = 130;
+            
+            // Background subtle grid
+            ctx.strokeStyle = 'rgba(0, 240, 255, 0.06)';
+            ctx.lineWidth = 1;
+            for (let i = -3; i <= 3; i++) {
+                ctx.beginPath();
+                ctx.moveTo(0, cy + i * 22);
+                ctx.lineTo(260, cy + i * 22);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(cx + i * 22, 0);
+                ctx.lineTo(cx + i * 22, 260);
+                ctx.stroke();
+            }
+            
+            // Outer rings
+            const rings = 5;
+            for (let r = 0; r < rings; r++) {
+                const radius = 38 + r * 18;
+                const alpha = 0.15 + (r * 0.08) * portalIntensity;
+                ctx.strokeStyle = `rgba(0, 240, 255, ${alpha})`;
+                ctx.lineWidth = 2.5 - r * 0.3;
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            
+            // Rotating energy arcs
+            rotation += isNewSelection ? 0.8 : 0.6;
+            ctx.strokeStyle = `rgba(192, 38, 255, ${0.35 + portalIntensity * 0.25})`;
+            ctx.lineWidth = 3;
+            for (let i = 0; i < 3; i++) {
+                const startAngle = (rotation * (0.6 + i * 0.3)) % (Math.PI * 2);
+                ctx.beginPath();
+                ctx.arc(cx, cy, 55 + i * 12, startAngle, startAngle + 1.8 + (i % 2));
+                ctx.stroke();
+            }
+            
+            // Inner core glow
+            const coreGrad = ctx.createRadialGradient(cx, cy, 8, cx, cy, 42);
+            coreGrad.addColorStop(0, `rgba(0, 240, 255, ${0.6 * portalIntensity})`);
+            coreGrad.addColorStop(0.6, `rgba(192, 38, 255, ${0.25 * portalIntensity})`);
+            coreGrad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = coreGrad;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 42, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Particles
+            ctx.shadowBlur = 6;
+            ctx.shadowColor = '#00f0ff';
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= 1;
+                p.vx *= 0.985;
+                p.vy *= 0.985;
+                
+                if (p.life <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+                
+                const alpha = Math.max(0.15, p.life / 70);
+                ctx.fillStyle = `hsla(${p.hue}, 100%, 75%, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.shadowBlur = 0;
+            
+            // Occasionally add idle particles
+            if (!isActivating && Math.random() < 0.35 && particles.length < 18) {
+                const angle = Math.random() * Math.PI * 2;
+                const dist = 75 + Math.random() * 45;
+                particles.push({
+                    x: cx + Math.cos(angle) * dist,
+                    y: cy + Math.sin(angle) * dist,
+                    vx: (cx - (cx + Math.cos(angle) * dist)) * 0.018,
+                    vy: (cy - (cy + Math.sin(angle) * dist)) * 0.018,
+                    life: 35 + Math.random() * 30,
+                    size: 1.1 + Math.random() * 0.9,
+                    hue: 190
+                });
+            }
+        }
+        
+        // Main activation logic
+        async function activatePortal() {
+            if (!currentPortal || isActivating) return;
+            
+            isActivating = true;
+            const btn = document.getElementById('activate-btn');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-sync fa-spin mr-2"></i> CALIBRATING...`;
+            
+            const power = parseInt(document.getElementById('power-slider').value);
+            const dampener = document.getElementById('dampener-toggle').checked;
+            const sequence = document.getElementById('sequence-input').value.trim();
+            
+            addLog(`INITIATING ACTIVATION FOR ${currentPortal.name} @ ${power}% POWER`, 'info');
+            playActivationSound();
+            
+            // Phase 1: Calibration
+            document.getElementById('portal-status').innerHTML = 'CALIBRATING';
+            portalIntensity = 0.9;
+            createParticles(26, true);
+            drawPortalFrame(true);
+            await sleep(650);
+            
+            // Phase 2: Wormhole forming
+            btn.innerHTML = `<i class="fa-solid fa-sync fa-spin mr-2"></i> OPENING WORMHOLE...`;
+            document.getElementById('portal-status').innerHTML = 'BREACH FORMING';
+            addLog('WORMHOLE STABILIZATION IN PROGRESS...', 'warn');
+            portalIntensity = 1.35;
+            createParticles(38, true);
+            drawPortalFrame(true);
+            await sleep(780);
+            
+            // Calculate outcome
+            let successChance = (currentPortal.stability * 0.65) + (power * 0.22);
+            if (dampener) successChance += 11;
+            if (sequence.length > 9) successChance += 7;
+            successChance = Math.min(96, Math.max(18, successChance + (Math.random() * 14 - 7)));
+            
+            const success = Math.random() * 100 < successChance;
+            
+            // Phase 3: Result
+            if (success) {
+                btn.innerHTML = `<i class="fa-solid fa-check mr-2"></i> PORTAL OPEN`;
+                document.getElementById('portal-status').innerHTML = 'OPEN • STABLE';
+                addLog(`SUCCESS • ${currentPortal.name} BREACH STABLE @ ${power}%`, 'success');
+                playSuccessSound();
+                
+                // Boost metrics
+                metrics.stability = Math.min(100, metrics.stability + 6);
+                metrics.coherence = Math.min(98, metrics.coherence + 8);
+                metrics.risk = Math.max(3, metrics.risk - 9);
+                metrics.flux = Math.round(metrics.flux * 1.08);
+                
+                // Temporary high intensity
+                portalIntensity = 1.6;
+                createParticles(55, true);
+                
+                // Random secondary event
+                if (Math.random() < 0.28) {
+                    setTimeout(() => {
+                        addLog('SECONDARY SIGNATURE DETECTED • NEW LAYER ACCESSIBLE', 'anomaly');
+                    }, 1400);
+                }
+            } else {
+                btn.innerHTML = `<i class="fa-solid fa-exclamation-triangle mr-2"></i> FAILURE`;
+                document.getElementById('portal-status').innerHTML = 'COLLAPSE';
+                addLog(`FAILURE • ${currentPortal.name} • ANOMALY SPIKE`, 'error');
+                playErrorSound();
+                
+                metrics.stability = Math.max(25, metrics.stability - 18);
+                metrics.risk = Math.min(92, metrics.risk + 24);
+                metrics.coherence = Math.max(45, metrics.coherence - 14);
+                portalIntensity = 0.25;
+                
+                if (Math.random() < 0.6) {
+                    setTimeout(() => addLog('CRITICAL: CONTAINMENT PROTOCOLS ENGAGED', 'anomaly'), 900);
+                }
+            }
+            
+            updateMetricsDisplay();
+            drawPortalFrame(true);
+            
+            // Reset button after delay
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-rocket"></i> <span class="font-bold tracking-[2px]">ACTIVATE PORTAL</span>`;
+                isActivating = false;
+                portalIntensity = currentPortal ? 0.55 : 0.4;
+                drawPortalFrame(false);
+                
+                if (success) {
+                    addLog('PORTAL REMAINS OPEN FOR 47 SECONDS • LOG DATA RECORDED', 'success');
+                }
+            }, 1850);
+        }
+        
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+        
+        function emergencyAbort() {
+            if (isActivating) {
+                isActivating = false;
+                const btn = document.getElementById('activate-btn');
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-rocket"></i> <span class="font-bold tracking-[2px]">ACTIVATE PORTAL</span>`;
+            }
+            
+            addLog('EMERGENCY ABORT TRIGGERED • ALL SEQUENCES TERMINATED', 'error');
+            playErrorSound();
+            
+            metrics.risk = Math.min(95, metrics.risk + 18);
+            metrics.stability = Math.max(30, metrics.stability - 12);
+            updateMetricsDisplay();
+            
+            portalIntensity = 0.2;
+            if (ctx) drawPortalFrame(true);
+            
+            document.getElementById('portal-status').innerHTML = 'ABORTED';
+        }
+        
+        async function deployReconSwarm() {
+            if (!currentPortal) {
+                addLog('NO PORTAL SELECTED • SWARM DEPLOYED TO RANDOM NODE', 'warn');
+                currentPortal = portals[Math.floor(Math.random() * portals.length)];
+            }
+            
+            addLog(`DEPLOYING 5 RECON AGENTS TO ${currentPortal.name}...`, 'info');
+            playGlitchSound();
+            
+            const agents = ['ALPHA', 'BETA', 'GAMMA', 'DELTA', 'EPSILON'];
+            
+            for (let i = 0; i < agents.length; i++) {
+                await sleep(420 + Math.random() * 280);
+                const findings = [
+                    `Agent-${agents[i]}: Minor data echo detected`,
+                    `Agent-${agents[i]}: Anomaly signature ${Math.floor(Math.random()*80)+20}%`,
+                    `Agent-${agents[i]}: Possible AI activity in sublayer`,
+                    `Agent-${agents[i]}: Coordinates confirmed • returning telemetry`,
+                    `Agent-${agents[i]}: WARNING • Hostile code fragment encountered`
+                ];
+                const finding = findings[Math.floor(Math.random() * findings.length)];
+                addLog(finding, Math.random() > 0.7 ? 'anomaly' : 'info');
+            }
+            
+            addLog('SWARM RECON COMPLETE • DATA FED TO NEXUS LOG', 'success');
+            
+            // Slight metric shift from intel
+            metrics.coherence = Math.max(55, metrics.coherence - 3);
+            updateMetricsDisplay();
+        }
+        
+        function updateMetricsPeriodically() {
+            setInterval(() => {
+                if (!isActivating && currentPortal) {
+                    // Gentle random walk
+                    metrics.flux = Math.max(80, Math.min(210, metrics.flux + (Math.random() - 0.5) * 3.2));
+                    metrics.stability = Math.max(35, Math.min(99, metrics.stability + (Math.random() - 0.5) * 1.8));
+                    metrics.coherence = Math.max(50, Math.min(97, metrics.coherence + (Math.random() - 0.5) * 2));
+                    metrics.risk = Math.max(4, Math.min(75, metrics.risk + (Math.random() - 0.5) * 2.5));
+                    
+                    updateMetricsDisplay();
+                }
+            }, 5200);
+        }
+        
+        // Keyboard shortcuts
+        function initKeyboard() {
+            document.addEventListener('keydown', (e) => {
+                if (e.key === '/' && document.activeElement.tagName === 'BODY') {
+                    e.preventDefault();
+                    const input = document.getElementById('sequence-input');
+                    input.focus();
+                    input.select();
+                }
+                if (e.key.toLowerCase() === 'a' && currentPortal && !isActivating) {
+                    activatePortal();
+                }
+                if (e.key === 'Escape') {
+                    emergencyAbort();
+                }
+            });
+            
+            // Hint in console
+            console.log('%c[NEXUS] Keyboard: / = focus sequence | A = activate | ESC = abort', 'color:#444');
+        }
+        
+        // Boot sequence
+        function bootSystem() {
+            initTailwind();
+            initCanvas();
+            
+            renderPortalGrid();
+            
+            // Initial log messages
+            const logEl = document.getElementById('terminal-log');
+            logEl.innerHTML = '';
+            
+            addLog('NEXUS PORTAL CONTROL v0.1 INITIALIZED', 'success');
+            addLog('HANNOVER NODE SYNCED • ESSlinger GRID ONLINE', 'info');
+            addLog('CLEARANCE LEVEL: SQUIRE NEXUS-7 CONFIRMED', 'info');
+            addLog('AWAITING PORTAL SELECTION...', 'info');
+            
+            // Select first portal by default
+            setTimeout(() => {
+                selectPortal(1);
+            }, 420);
+            
+            // Initial metrics
+            updateMetricsDisplay();
+            
+            // Subtle idle log activity
+            setTimeout(() => {
+                addLog('BACKGROUND: Minor flux fluctuation in LAYER-3 observed', 'info');
+            }, 8500);
+            
+            updateMetricsPeriodically();
+            initKeyboard();
+            
+            // Easter egg hint
+            setTimeout(() => {
+                addLog('TIP: Try special sequence QX-NOVA-7K9 on MYTHOS-09', 'info');
+            }, 22000);
+            
+            console.log('%c[NEXUS v0.1] Cyberpunk Portal Control ready. Hack the grid.', 'color:#00f0ff');
+        }
+        
+        // Boot on load
+        window.onload = bootSystem;
+    </script>
+</body>
+</html>
