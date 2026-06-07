@@ -2,7 +2,7 @@
 
 **Cyberpunk Portal Activation Nexus Control Panel v0.1**
 
-*"In the fractured layers of the NovaNet, where quantum data bleeds into meatspace and forgotten realities claw at the firewall, the Portal Nexus thrums with dangerous promise. Only those with clearance — and the nerve — may twist the keys to elsewhere."*
+*"In the fractured layers of the NovaNet, where quantum data bleeds into metaspace and forgotten realities claw at the firewall, the Portal Nexus thrums with dangerous promise. Only those with clearance — and the nerve — may twist the keys to elsewhere."*
 
 ## Overview
 
